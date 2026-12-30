@@ -1,8 +1,12 @@
-// Simple fixed-window rate limiter. Uses the CHAT_KV namespace when bound,
-// otherwise falls back to per-isolate memory (best effort).
+// Prefers a Cloudflare rate limiting binding when one is passed in: KV is eventually
+// consistent, so parallel requests can all read the same count and slip through.
+// The KV counter handles windows the binding can't (it only supports 10 or 60 seconds),
+// with per-isolate memory as a last resort.
 const memory = new Map();
 
-export async function rateLimit(env, key, limit, windowSeconds) {
+export async function rateLimit(env, key, limit, windowSeconds, binding) {
+  if (binding) return (await binding.limit({ key })).success;
+
   const bucket = Math.floor(Date.now() / 1000 / windowSeconds);
   const k = `rl:${key}:${bucket}`;
 

@@ -6,7 +6,7 @@ import {
 } from './whatsapp.js';
 import { rateLimit } from './ratelimit.js';
 
-// Max messages per customer per hour — protects the free model quota.
+// Max messages per customer per hour — protects the model quota.
 const CUSTOMER_LIMIT_PER_HOUR = 30;
 
 async function alertOnce(env, waId, subject, text) {
@@ -23,13 +23,13 @@ async function handleIncoming(env, msg) {
   // Stephan replied from the phone app recently — stay quiet so we don't talk over him.
   if (await kvGet(env, `wa:pause:${msg.from}`)) return;
 
+  if (!(await rateLimit(env, `wa:${msg.from}`, CUSTOMER_LIMIT_PER_HOUR, 3600))) return;
+
   if (msg.type !== 'text') {
     await sendWhatsAppText(env, msg.from, NON_TEXT_REPLY);
     return;
   }
   if (!msg.text.trim()) return;
-
-  if (!(await rateLimit(env, `wa:${msg.from}`, CUSTOMER_LIMIT_PER_HOUR, 3600))) return;
 
   const history = await loadHistory(env, msg.from);
   history.push({ role: 'user', content: msg.text });

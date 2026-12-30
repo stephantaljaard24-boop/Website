@@ -6,6 +6,8 @@ export const DEFAULT_MODEL = 'openai/gpt-oss-120b';
 
 const MAX_MESSAGES = 20;
 const MAX_CHARS = 2000;
+// Caps the cost of one reply. Includes the model's hidden reasoning, so leave headroom.
+const MAX_REPLY_TOKENS = 2000;
 
 // Keep only user/assistant turns so a client can never inject its own system prompt.
 export function sanitizeMessages(messages) {
@@ -35,6 +37,7 @@ export async function answer({ messages, channel = 'web', env }) {
     },
     body: JSON.stringify({
       model: env.MODEL || DEFAULT_MODEL,
+      max_tokens: MAX_REPLY_TOKENS,
       messages: [{ role: 'system', content: buildSystemPrompt(channel) }, ...clean]
     })
   });
