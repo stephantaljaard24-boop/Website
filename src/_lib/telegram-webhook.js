@@ -30,6 +30,8 @@ export async function processUpdate(env, update) {
   if (await kvGet(env, `tg:seen:${msg.updateId}`)) return;
   await kvPut(env, `tg:seen:${msg.updateId}`, '1', SEEN_TTL);
 
+  if (!(await rateLimit(env, `tg:${msg.chatId}`, PER_CHAT_LIMIT_PER_HOUR, 3600))) return;
+
   if (msg.command === 'start') {
     await sendTelegramText(env, msg.chatId, START_REPLY);
     return;
@@ -46,8 +48,6 @@ export async function processUpdate(env, update) {
     return;
   }
   if (!msg.text.trim()) return;
-
-  if (!(await rateLimit(env, `tg:${msg.chatId}`, PER_CHAT_LIMIT_PER_HOUR, 3600))) return;
 
   await sendTyping(env, msg.chatId);
 

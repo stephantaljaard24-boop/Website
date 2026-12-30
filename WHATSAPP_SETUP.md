@@ -33,7 +33,7 @@ Meta's UI changes often — if a menu name differs, follow Meta's current docs.
 | `WHATSAPP_PHONE_ID` | WhatsApp → API Setup → **Phone number ID** (not the phone number itself) |
 | `RESEND_API_KEY` | from step 2 |
 | `ALERT_EMAIL` (plain text, optional) | defaults to stephantaljaard24@gmail.com |
-| `MODEL` (plain text, optional) | leave unset for the free model; set `openai/gpt-oss-120b` to switch to paid |
+| `MODEL` (plain text, optional) | defaults to `openai/gpt-oss-120b` (paid); set another OpenRouter model name to change it |
 
 Redeploy after adding secrets (Deployments → Retry deployment, or push a commit).
 
@@ -66,8 +66,6 @@ The button in `index.html` already uses `27760451158` (international format, dig
 5. Check logs: Cloudflare → website → **Logs** (or Observability) if anything is silent.
 
 ## 9. Afterwards
-- Once `/api/chat` is confirmed working on the live site, delete the `digital-twin` Worker and remove the
-  fallback block in the widget in `index.html`.
 - Add a line to your privacy notice: chats may be answered by an AI assistant and WhatsApp conversation history is
   kept for 24 hours to give context.
 

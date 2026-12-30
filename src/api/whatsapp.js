@@ -1,5 +1,9 @@
 import { verifySignature } from '../_lib/whatsapp.js';
+import { readTextLimited } from '../_lib/http.js';
 import { processPayload } from '../_lib/webhook.js';
+
+// Meta's webhook payloads are at most 3 MB.
+const MAX_BODY_BYTES = 3 * 1024 * 1024;
 
 // GET — Meta's one-time webhook verification handshake.
 export async function onRequestGet({ request, env }) {
@@ -16,7 +20,8 @@ export async function onRequestGet({ request, env }) {
 
 // POST — incoming messages and events. Must return 200 quickly; work continues in waitUntil.
 export async function onRequestPost({ request, env, waitUntil }) {
-  const raw = await request.text();
+  const raw = await readTextLimited(request, MAX_BODY_BYTES);
+  if (raw === null) return new Response('Payload too large', { status: 413 });
 
   const ok = await verifySignature(raw, request.headers.get('X-Hub-Signature-256'), env.WHATSAPP_APP_SECRET);
   if (!ok) {
